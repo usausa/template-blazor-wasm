@@ -20,7 +20,11 @@ public sealed class JwtAuthenticationStateProvider : AuthenticationStateProvider
         this.timeProvider = timeProvider;
     }
 
-    public override async Task<AuthenticationState> GetAuthenticationStateAsync()
+    public override Task<AuthenticationState> GetAuthenticationStateAsync() => LoadStateAsync();
+
+    public void NotifyStateChanged() => NotifyAuthenticationStateChanged(LoadStateAsync());
+
+    private async Task<AuthenticationState> LoadStateAsync()
     {
         var token = await tokenStore.GetTokenAsync();
         var principal = String.IsNullOrEmpty(token) ? null : JwtParser.Parse(token, timeProvider.GetUtcNow());
@@ -46,6 +50,4 @@ public sealed class JwtAuthenticationStateProvider : AuthenticationStateProvider
 
         return new AuthenticationState(principal);
     }
-
-    public void NotifyStateChanged() => NotifyAuthenticationStateChanged(GetAuthenticationStateAsync());
 }

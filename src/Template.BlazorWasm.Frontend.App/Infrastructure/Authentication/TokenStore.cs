@@ -21,13 +21,29 @@ public sealed class TokenStore
 
     public async ValueTask<string?> GetTokenAsync()
     {
-        token ??= await jsRuntime.InvokeAsync<string?>("sessionStorage.getItem", TokenKey);
+        try
+        {
+            token ??= await jsRuntime.InvokeAsync<string?>("sessionStorage.getItem", TokenKey);
+        }
+        catch (JSDisconnectedException)
+        {
+            return null;
+        }
+
         return token;
     }
 
     public async ValueTask<string?> GetRefreshTokenAsync()
     {
-        refreshToken ??= await jsRuntime.InvokeAsync<string?>("sessionStorage.getItem", RefreshTokenKey);
+        try
+        {
+            refreshToken ??= await jsRuntime.InvokeAsync<string?>("sessionStorage.getItem", RefreshTokenKey);
+        }
+        catch (JSDisconnectedException)
+        {
+            return null;
+        }
+
         return refreshToken;
     }
 
@@ -35,15 +51,27 @@ public sealed class TokenStore
     {
         token = value;
         refreshToken = refreshValue;
-        await jsRuntime.InvokeVoidAsync("sessionStorage.setItem", TokenKey, value);
-        await jsRuntime.InvokeVoidAsync("sessionStorage.setItem", RefreshTokenKey, refreshValue);
+        try
+        {
+            await jsRuntime.InvokeVoidAsync("sessionStorage.setItem", TokenKey, value);
+            await jsRuntime.InvokeVoidAsync("sessionStorage.setItem", RefreshTokenKey, refreshValue);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
     }
 
     public async ValueTask ClearAsync()
     {
         token = null;
         refreshToken = null;
-        await jsRuntime.InvokeVoidAsync("sessionStorage.removeItem", TokenKey);
-        await jsRuntime.InvokeVoidAsync("sessionStorage.removeItem", RefreshTokenKey);
+        try
+        {
+            await jsRuntime.InvokeVoidAsync("sessionStorage.removeItem", TokenKey);
+            await jsRuntime.InvokeVoidAsync("sessionStorage.removeItem", RefreshTokenKey);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
     }
 }
