@@ -20,5 +20,6 @@ public sealed class AuthSetting
     public int RefreshExpireDays { get; set; }
 
     [Required]
+    [ValidateObjectMembers]
     public InitialAccountOption InitialAccount { get; set; } = default!;
 }
