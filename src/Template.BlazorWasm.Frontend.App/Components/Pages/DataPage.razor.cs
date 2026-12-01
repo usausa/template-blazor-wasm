@@ -26,13 +26,16 @@ public partial class DataPage
     [Inject]
     public required IDialogService DialogService { get; set; }
 
+    [Inject]
+    public required INotificationService NotificationService { get; set; }
+
     //--------------------------------------------------------------------------------
     // Initialize
     //--------------------------------------------------------------------------------
 
     protected override void OnInitialized()
     {
-        itemsProvider = request => LoadGridAsync(async () =>
+        itemsProvider = async request =>
         {
             var page = request.StartIndex / pagination.ItemsPerPage;
 
@@ -46,7 +49,7 @@ public partial class DataPage
                 pagination.ItemsPerPage,
                 request.CancellationToken);
             return GridItemsProviderResult.From(result.Items.ToList(), result.Total);
-        });
+        };
     }
 
     //--------------------------------------------------------------------------------
