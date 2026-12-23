@@ -6,7 +6,7 @@ public sealed partial class RefreshTokenAccessor
     [Execute]
     public partial ValueTask<int> InsertAsync(byte[] tokenHash, string accountName, DateTime expireAt, DateTime createdAt);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<RefreshTokenEntity?> QueryByHashAsync(byte[] tokenHash);
 
     [Execute]
