@@ -18,7 +18,6 @@ public partial class DataEditDialog
 
     private DataEditForm model = default!;
 
-    // モデル単位(フィールドに結び付かない)の検証メッセージ
     private IReadOnlyList<string> ModelMessages => editContext.GetValidationMessages(modelField).ToList();
 
     [Parameter]

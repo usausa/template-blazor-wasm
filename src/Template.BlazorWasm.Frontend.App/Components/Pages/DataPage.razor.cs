@@ -39,7 +39,7 @@ public partial class DataPage
         {
             var page = request.StartIndex / pagination.ItemsPerPage;
 
-            // 並べ替えはサーバー側で行うため、グリッドが選んだ列と昇降をAPIへ渡す
+            // Sort
             var sorted = request.GetSortByProperties().FirstOrDefault();
             var result = await ApiClient.DataListAsync(
                 searchName,

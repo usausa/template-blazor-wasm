@@ -194,7 +194,7 @@ public static class ApplicationExtensions
             app.UseHsts();
         }
 
-        // Headers (API のみのためCSPは付けない)
+        // Headers
         app.UseMiddleware<SecurityHeadersMiddleware>(new SecurityHeadersOption());
 
         return app;
@@ -325,7 +325,6 @@ public static class ApplicationExtensions
     {
         builder.Services.AddOpenApi(static options =>
         {
-            // NSwagクライアント生成のため3.0で出力(NSwagのOpenAPI 3.1入力対応は途上)
             options.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_0;
 
             options.AddDocumentTransformer(static (document, _, _) =>
@@ -603,7 +602,7 @@ public static class ApplicationExtensions
             Predicate = static r => r.Tags.Contains("live")
         });
 
-        // SPA fallback (API配下はProblemDetailsの404を返す)
+        // SPA fallback
         app.MapFallback("/api/{**path}", static () => TypedResults.Problem(statusCode: StatusCodes.Status404NotFound));
         app.MapFallbackToFile("index.html");
 
@@ -645,7 +644,6 @@ public static class ApplicationExtensions
     // Profiler
     //--------------------------------------------------------------------------------
 
-    // SQLトレースをログ/テレメトリそれぞれの設定で有効化する
     private static IProfileListener? CreateProfileListener(IServiceProvider provider, ProfilerSetting setting)
     {
         var listeners = new List<IProfileListener>();

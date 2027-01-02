@@ -54,7 +54,6 @@ public static class AuthEndpoints
         return TypedResults.Ok(new AuthLoginResponse(token, expireAt, refreshToken));
     }
 
-    // リフレッシュトークンは1回限りで、成功時に新しいトークンへ差し替える(ローテーション)
     private static async ValueTask<IResult> HandleRefreshAsync(
         AccountService accountService,
         RefreshTokenService refreshTokenService,
@@ -68,7 +67,7 @@ public static class AuthEndpoints
             return TypedResults.Unauthorized();
         }
 
-        // アカウントの削除・ロール変更を反映するため、保存値ではなく現在の状態を読み直す
+        // Reload account
         var account = await accountService.QueryAsync(name);
         if (account is null)
         {

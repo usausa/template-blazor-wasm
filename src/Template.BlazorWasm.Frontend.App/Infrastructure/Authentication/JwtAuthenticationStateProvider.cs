@@ -33,7 +33,7 @@ public sealed class JwtAuthenticationStateProvider : AuthenticationStateProvider
             return new AuthenticationState(principal);
         }
 
-        // 失効・不正トークンはリフレッシュを試み、更新できなければ未認証へ
+        // Refresh token
         var refreshed = await tokenRefreshService.RefreshAsync(token);
         if (String.IsNullOrEmpty(refreshed))
         {

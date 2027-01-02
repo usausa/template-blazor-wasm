@@ -16,7 +16,7 @@ public partial class MainLayout
 
     private async Task OnLogoutClickAsync()
     {
-        // サーバー側のリフレッシュトークンも失効させる(失敗してもログアウトは継続する)
+        // Revoke refresh token
         var refreshToken = await TokenStore.GetRefreshTokenAsync();
         if (!String.IsNullOrEmpty(refreshToken))
         {

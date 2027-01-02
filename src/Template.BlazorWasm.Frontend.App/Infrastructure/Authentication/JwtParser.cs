@@ -2,7 +2,6 @@ namespace Template.BlazorWasm.Frontend.App.Infrastructure.Authentication;
 
 public static class JwtParser
 {
-    // 期限マージン(残り時間がこれを切ったら失効扱いにする)
     private static readonly TimeSpan ExpireMargin = TimeSpan.FromSeconds(30);
 
     public static ClaimsPrincipal? Parse(string token, DateTimeOffset now)
@@ -18,7 +17,7 @@ public static class JwtParser
             using var document = JsonDocument.Parse(Base64UrlDecode(parts[1]));
             var root = document.RootElement;
 
-            // 期限判定
+            // Expiration
             if (!root.TryGetProperty("exp", out var expProperty) ||
                 (DateTimeOffset.FromUnixTimeSeconds(expProperty.GetInt64()) <= now.Add(ExpireMargin)))
             {

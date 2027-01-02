@@ -5,7 +5,6 @@ using System.Security.Cryptography;
 
 using Template.BlazorWasm.Accessors;
 
-// リフレッシュトークンは乱数値をそのまま返し、DBにはハッシュのみ保存する(漏洩時の再利用を防ぐ)
 public sealed class RefreshTokenService
 {
     private const int TokenSize = 32;
@@ -26,7 +25,7 @@ public sealed class RefreshTokenService
     {
         var now = timeProvider.GetLocalNow().DateTime;
 
-        // 期限切れの行をここでまとめて掃除する(専用のバックグラウンド処理は設けない)
+        // Delete expired
         await refreshTokenAccessor.DeleteExpiredAsync(now);
 
         var token = RandomNumberGenerator.GetBytes(TokenSize);
@@ -35,7 +34,6 @@ public sealed class RefreshTokenService
         return Base64Url.EncodeToString(token);
     }
 
-    // 有効なら消費してアカウント名を返す。トークンは1回限り(ローテーション)
     public async ValueTask<string?> ConsumeAsync(string token)
     {
         var hash = HashToken(token);
@@ -64,7 +62,6 @@ public sealed class RefreshTokenService
         }
     }
 
-    // 不正な文字列はTryDecodeFromCharsが例外を投げるため、先に形式と長さを検証する
     private static byte[]? HashToken(string token)
     {
         if (!Base64Url.IsValid(token, out var length) || (length != TokenSize))

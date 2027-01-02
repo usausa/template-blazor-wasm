@@ -1,7 +1,5 @@
 namespace Template.BlazorWasm.Frontend.App.Infrastructure.Authentication;
 
-// ベースアドレス(=同居Backend)配下のリクエストにのみBearerトークンを付与する。
-// 401が返った場合はリフレッシュトークンで1回だけ更新して再送する
 public sealed class JwtAuthorizationMessageHandler : DelegatingHandler
 {
     private readonly TokenStore tokenStore;
@@ -42,7 +40,7 @@ public sealed class JwtAuthorizationMessageHandler : DelegatingHandler
             return response;
         }
 
-        // 再送は1回だけ。更新後も401ならそのまま呼び出し元へ返す
+        // Resend
         response.Dispose();
 
         using var retry = await CloneAsync(request, cancellationToken);
@@ -53,7 +51,6 @@ public sealed class JwtAuthorizationMessageHandler : DelegatingHandler
     private static void SetAuthorization(HttpRequestMessage request, string? token) =>
         request.Headers.Authorization = String.IsNullOrEmpty(token) ? null : new AuthenticationHeaderValue("Bearer", token);
 
-    // HttpRequestMessageは1回しか送信できないため、再送用に複製する
     private static async ValueTask<HttpRequestMessage> CloneAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         var clone = new HttpRequestMessage(request.Method, request.RequestUri) { Version = request.Version };

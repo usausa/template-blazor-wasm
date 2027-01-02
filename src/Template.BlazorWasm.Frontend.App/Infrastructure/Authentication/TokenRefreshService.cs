@@ -1,7 +1,5 @@
 namespace Template.BlazorWasm.Frontend.App.Infrastructure.Authentication;
 
-// アクセストークンの期限切れを検出したときに、リフレッシュトークンで再取得する。
-// 認証ハンドラーを通さない専用HttpClientを使い、再帰的な更新を避ける
 public sealed class TokenRefreshService : IDisposable
 {
     private readonly IHttpClientFactory httpClientFactory;
@@ -23,7 +21,7 @@ public sealed class TokenRefreshService : IDisposable
         await semaphore.WaitAsync(cancellationToken);
         try
         {
-            // 待機中に他の要求が更新済みなら、その結果をそのまま使う
+            // Already refreshed
             var current = await tokenStore.GetTokenAsync();
             if (!String.IsNullOrEmpty(current) && (current != staleToken))
             {
@@ -43,7 +41,6 @@ public sealed class TokenRefreshService : IDisposable
                 cancellationToken);
             if (!response.IsSuccessStatusCode)
             {
-                // リフレッシュトークンも失効している場合は未認証へ落とす
                 await tokenStore.ClearAsync();
                 return null;
             }
